@@ -1,0 +1,709 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Vendor Booth Signup</title>
+  <style>
+    :root{
+      --bg:#f6f1e8;
+      --card:#ffffff;
+      --text:#141414;
+      --muted:#5f5f5f;
+      --border:rgba(20,20,20,.14);
+      --shadow: 0 12px 26px rgba(20,20,20,.10);
+      --radius: 18px;
+
+      --available:#2f6b4f;
+      --unavailable:#b7b7b7;
+      --confirmed:#141414;
+      --danger:#b3261e;
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+      background:
+        radial-gradient(900px 500px at 20% 0%, rgba(47,107,79,.12), transparent 60%),
+        radial-gradient(900px 500px at 80% 15%, rgba(194,123,58,.10), transparent 60%),
+        var(--bg);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .wrap{max-width:1100px; margin:0 auto; padding:0 18px}
+    header{
+      position:sticky; top:0; z-index:30;
+      backdrop-filter: blur(10px);
+      background: rgba(246,241,232,.75);
+      border-bottom: 1px solid var(--border);
+    }
+    .topbar{
+      display:flex; align-items:center; justify-content:space-between;
+      padding:14px 0;
+      gap:14px;
+    }
+    .brand{
+      display:flex; align-items:center; gap:10px;
+      font-weight:900;
+      letter-spacing:-.02em;
+      white-space:nowrap;
+    }
+    .logo{
+      width:34px; height:34px; border-radius:12px;
+      background: linear-gradient(135deg, rgba(20,20,20,.95), rgba(47,107,79,.55));
+      box-shadow: var(--shadow);
+    }
+    .toolbar{display:flex; gap:10px; align-items:center; flex-wrap:wrap}
+    .btn{
+      display:inline-flex; align-items:center; justify-content:center;
+      padding:10px 14px; border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.75);
+      color:var(--text);
+      font-weight:800;
+      cursor:pointer;
+      user-select:none;
+    }
+    .btn:hover{transform: translateY(-1px)}
+
+    main{padding:22px 0 50px}
+    .grid{
+      display:grid;
+      grid-template-columns: 340px 1fr;
+      gap:16px;
+      align-items:start;
+    }
+    .card{
+      background: rgba(255,255,255,.86);
+      border:1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding:18px;
+    }
+    h1{margin:0 0 8px; font-size:22px}
+    h2{margin:0 0 10px; font-size:18px}
+    .muted{color:var(--muted)}
+    .small{font-size:13px}
+
+    .eventList{display:grid; gap:10px; margin-top:12px}
+    .eventItem{
+      padding:12px;
+      border-radius:16px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.75);
+      cursor:pointer;
+      display:flex;
+      gap:12px;
+      justify-content:space-between;
+      align-items:flex-start;
+    }
+    .eventItem:hover{background: rgba(255,255,255,.92)}
+    .eventItem.active{
+      outline: 2px solid rgba(20,20,20,.35);
+      background: rgba(20,20,20,.06);
+    }
+    .eventTitle{font-weight:900}
+    .pill{
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.65);
+      color: var(--muted);
+      font-weight:800;
+      font-size:12px;
+      white-space:nowrap;
+    }
+
+    .legend{display:flex; gap:10px; flex-wrap:wrap; margin-top:12px; align-items:center}
+    .swatch{display:inline-flex; align-items:center; gap:8px; font-size:13px; color:var(--muted); font-weight:700}
+    .dot{width:12px; height:12px; border-radius:4px; border:1px solid var(--border)}
+
+    .boothHeader{
+      display:flex; align-items:flex-end; justify-content:space-between; gap:12px; flex-wrap:wrap;
+      margin-bottom:10px;
+    }
+    .boothTitle{display:flex; flex-direction:column; gap:4px}
+    .boothGrid{
+      display:grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap:10px;
+      margin-top:12px;
+    }
+    .booth{
+      border-radius:16px;
+      border:1px solid var(--border);
+      padding:12px 10px;
+      min-height:78px;
+      display:flex;
+      flex-direction:column;
+      justify-content:space-between;
+      gap:8px;
+      cursor:pointer;
+      transition: transform .08s ease;
+    }
+    .booth:hover{transform: translateY(-1px)}
+    .booth.disabled{cursor:not-allowed; opacity:.7}
+    .booth .num{font-weight:950; font-size:14px}
+    .booth .status{font-size:12px; font-weight:900}
+
+    .available{background: rgba(47,107,79,.16); border-color: rgba(47,107,79,.35)}
+    .available .status{color: rgba(47,107,79,.98)}
+    .unavailable{background: rgba(183,183,183,.22); border-color: rgba(20,20,20,.18)}
+    .unavailable .status{color: rgba(20,20,20,.55)}
+    .confirmed{background: rgba(20,20,20,.10); border-color: rgba(20,20,20,.45)}
+    .confirmed .status{color: rgba(20,20,20,.92)}
+
+    /* Modal */
+    .overlay{
+      position:fixed; inset:0;
+      background: rgba(20,20,20,.45);
+      display:none;
+      align-items:center;
+      justify-content:center;
+      padding:18px;
+      z-index:60;
+    }
+    .overlay.open{display:flex}
+    .modal{
+      width:min(720px, 100%);
+      border-radius: 22px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.96);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      color: var(--text);
+    }
+    .modalHeader{
+      padding:16px 16px 12px;
+      display:flex; align-items:flex-start; justify-content:space-between; gap:10px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(246,241,232,.70);
+    }
+    .modalHeader h3{margin:0; font-size:18px}
+    .modalBody{padding:16px}
+    .form{
+      display:grid;
+      grid-template-columns: 1fr 1fr;
+      gap:12px;
+    }
+    label{font-size:13px; color:var(--muted); font-weight:800}
+    input, textarea{
+      width:100%;
+      padding:12px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.90);
+      color: var(--text);
+      outline:none;
+    }
+    textarea{min-height:96px; resize:vertical; grid-column:1/-1}
+    .full{grid-column: 1 / -1}
+    .actions{
+      display:flex; justify-content:flex-end; gap:10px; flex-wrap:wrap;
+      padding:14px 16px 16px;
+      border-top: 1px solid var(--border);
+      background: rgba(246,241,232,.65);
+    }
+    .x{
+      border:1px solid var(--border);
+      background: rgba(255,255,255,.75);
+      color:var(--text);
+      border-radius:12px;
+      width:38px; height:38px;
+      cursor:pointer;
+      font-weight:950;
+    }
+    .notice{
+      margin-top:10px;
+      padding:10px 12px;
+      border-radius:14px;
+      border:1px solid var(--border);
+      background: rgba(246,241,232,.70);
+      color: var(--muted);
+      font-size:13px;
+    }
+
+    @media (max-width: 900px){
+      .grid{grid-template-columns: 1fr}
+      .form{grid-template-columns: 1fr}
+      .boothGrid{grid-template-columns: repeat(3, minmax(0,1fr))}
+    }
+  </style>
+</head>
+
+<body>
+  <header>
+    <div class="wrap">
+      <div class="topbar">
+        <div class="brand">
+          <div class="logo" aria-hidden="true"></div>
+          <span>Vendor Booth Signup</span>
+        </div>
+        <div class="toolbar">
+          <button class="btn" id="toggleAdminBtn" type="button">Admin: Off</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="grid">
+      <aside class="card">
+        <h1>Events</h1>
+        <p class="muted small">Select an event to view booth availability.</p>
+
+        <div class="eventList" id="eventList"></div>
+
+        <div class="legend" aria-label="Legend">
+          <span class="swatch"><span class="dot" style="background: rgba(47,107,79,.35)"></span>Available</span>
+          <span class="swatch"><span class="dot" style="background: rgba(183,183,183,.55)"></span>Unavailable</span>
+          <span class="swatch"><span class="dot" style="background: rgba(20,20,20,.65)"></span>Confirmed</span>
+        </div>
+
+        <div class="notice">
+          <strong>Important:</strong> Uploads are saved to the server and viewable at <strong>/admin</strong>.
+        </div>
+      </aside>
+
+      <section class="card">
+        <div class="boothHeader">
+          <div class="boothTitle">
+            <h2 id="eventName">—</h2>
+            <div class="muted small" id="eventMeta"></div>
+          </div>
+          <div class="pill" id="countsPill">—</div>
+        </div>
+
+        <div class="boothGrid" id="boothGrid" aria-label="Booth Grid"></div>
+
+        <p class="muted small" style="margin-top:12px">
+          Vendors can click an <strong>available</strong> booth to sign up.
+          Admin mode (password) lets you toggle available/unavailable.
+        </p>
+      </section>
+    </div>
+  </main>
+
+  <!-- Modal -->
+  <div class="overlay" id="overlay" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal">
+      <div class="modalHeader">
+        <div>
+          <h3 id="modalTitle">Booth Signup</h3>
+          <div class="muted small" id="modalSubtitle"></div>
+        </div>
+        <button class="x" id="closeModalBtn" type="button" aria-label="Close">✕</button>
+      </div>
+
+      <div class="modalBody">
+        <!-- shown only in read-only mode -->
+        <p id="vendorDisplay" class="notice" style="display:none; font-weight:900;"></p>
+
+        <form id="signupForm">
+          <div class="form">
+            <div>
+              <label for="vendorName">Vendor / Business Name</label>
+              <input id="vendorName" name="vendorName" required />
+            </div>
+            <div>
+              <label for="contactName">Contact Name</label>
+              <input id="contactName" name="contactName" required />
+            </div>
+
+            <div>
+              <label for="email">Email</label>
+              <input id="email" name="email" type="email" required />
+            </div>
+            <div>
+              <label for="phone">Phone (optional)</label>
+              <input id="phone" name="phone" />
+            </div>
+
+            <div class="full">
+              <label for="signedCopy">Upload signed copy (required)</label>
+              <input id="signedCopy" name="signedCopy" type="file" accept=".pdf,.png,.jpg,.jpeg" required />
+              <div class="muted small" style="margin-top:6px">
+                Accepted: PDF, PNG, JPG.
+              </div>
+            </div>
+
+            <textarea id="notes" name="notes" placeholder="Notes (optional)"></textarea>
+          </div>
+
+          <p class="muted small" id="formStatus" style="margin:10px 0 0;"></p>
+        </form>
+      </div>
+
+      <div class="actions">
+        <button class="btn" id="cancelBtn" type="button">Cancel</button>
+        <button class="btn primary" id="submitBtn" type="submit" form="signupForm">Confirm Booth</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const EVENTS = [
+      { id: "neighbors-jan10", name: "Keep This Sh*t Going Day", date: "Jan 10, 2026", time: "10am–2pm", location: "Neighbors Dog Park", initiallyUnavailable: [] },
+      { id: "neighbors-feb14", name: "Valentine’s Day Market", date: "Feb 14, 2026", time: "10am–2pm", location: "Neighbors Dog Park", initiallyUnavailable: [] },
+      { id: "neighbors-march", name: "March Pup-Up Market", date: "Mar 22, 2026", time: "9am–1pm", location: "Neighbors Dog Park", initiallyUnavailable: [] }
+    ];
+
+    const ADMIN_PASSWORD = "5609";
+    const STORAGE_KEY = "boothSignup_v3"; // new key
+
+    let appState = loadState() || createInitialState(EVENTS);
+    let selectedEventId = EVENTS[0]?.id || null;
+    let adminMode = false;
+
+    function createInitialState(events){
+      const state = { events: {} };
+      for (const ev of events){
+        state.events[ev.id] = {
+          booths: Array.from({length: 32}, (_, i) => {
+            const boothNum = i + 1;
+            const isUnavailable = ev.initiallyUnavailable?.includes(boothNum);
+            return {
+              num: boothNum,
+              status: isUnavailable ? "unavailable" : "available", // available | unavailable | confirmed
+              vendor: null,
+              uploadedFileName: null,
+              uploadedFileUrl: null,
+              confirmedAt: null
+            };
+          })
+        };
+      }
+      return state;
+    }
+
+    function loadState(){
+      try{
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if(!raw) return null;
+        return JSON.parse(raw);
+      }catch(e){
+        console.warn("Failed to load state:", e);
+        return null;
+      }
+    }
+
+    function saveState(){
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+    }
+
+    const eventListEl = document.getElementById("eventList");
+    const boothGridEl = document.getElementById("boothGrid");
+    const eventNameEl = document.getElementById("eventName");
+    const eventMetaEl = document.getElementById("eventMeta");
+    const countsPillEl = document.getElementById("countsPill");
+    const toggleAdminBtn = document.getElementById("toggleAdminBtn");
+
+    function renderAll(){
+      renderEvents();
+      renderBooths();
+      toggleAdminBtn.textContent = `Admin: ${adminMode ? "On" : "Off"}`;
+    }
+
+    function renderEvents(){
+      eventListEl.innerHTML = "";
+      for(const ev of EVENTS){
+        const booths = appState.events[ev.id].booths;
+        const counts = getCounts(booths);
+
+        const item = document.createElement("div");
+        item.className = "eventItem" + (ev.id === selectedEventId ? " active" : "");
+        item.tabIndex = 0;
+        item.role = "button";
+        item.innerHTML = `
+          <div>
+            <div class="eventTitle">${escapeHtml(ev.name)}</div>
+            <div class="muted small">${escapeHtml(ev.date)} • ${escapeHtml(ev.location)}</div>
+          </div>
+          <div class="pill">${counts.confirmed}/32</div>
+        `;
+
+        item.addEventListener("click", () => {
+          selectedEventId = ev.id;
+          renderAll();
+        });
+
+        item.addEventListener("keydown", (e) => {
+          if(e.key === "Enter" || e.key === " "){
+            e.preventDefault();
+            item.click();
+          }
+        });
+
+        eventListEl.appendChild(item);
+      }
+    }
+
+    function renderBooths(){
+      boothGridEl.innerHTML = "";
+      const ev = EVENTS.find(e => e.id === selectedEventId);
+      if(!ev){
+        eventNameEl.textContent = "Select an event";
+        eventMetaEl.textContent = "";
+        countsPillEl.textContent = "—";
+        return;
+      }
+
+      const booths = appState.events[ev.id].booths;
+      const counts = getCounts(booths);
+
+      eventNameEl.textContent = ev.name;
+      eventMetaEl.textContent = `${ev.date} • ${ev.time} • ${ev.location}`;
+      countsPillEl.textContent = `${counts.available} available • ${counts.unavailable} unavailable • ${counts.confirmed} confirmed`;
+
+      for(const booth of booths){
+        const tile = document.createElement("div");
+
+        const statusLabel =
+          booth.status === "available" ? "Available" :
+          booth.status === "unavailable" ? "Unavailable" : "Confirmed";
+
+        const disabledForVendor = (!adminMode && booth.status === "unavailable");
+        tile.className = `booth ${booth.status}` + (disabledForVendor ? " disabled" : "");
+        tile.setAttribute("role", "button");
+        tile.tabIndex = disabledForVendor ? -1 : 0;
+
+        tile.innerHTML = `
+          <div class="num">Booth ${booth.num}</div>
+          <div class="status">${statusLabel}</div>
+        `;
+
+        tile.addEventListener("click", () => onBoothClick(ev.id, booth.num));
+        tile.addEventListener("keydown", (e) => {
+          if(e.key === "Enter" || e.key === " "){
+            e.preventDefault();
+            tile.click();
+          }
+        });
+
+        boothGridEl.appendChild(tile);
+      }
+    }
+
+    function getCounts(booths){
+      const counts = { available:0, unavailable:0, confirmed:0 };
+      for(const b of booths){
+        if(b.status === "available") counts.available++;
+        if(b.status === "unavailable") counts.unavailable++;
+        if(b.status === "confirmed") counts.confirmed++;
+      }
+      return counts;
+    }
+
+    function getBooth(eventId, boothNum){
+      return appState.events[eventId].booths.find(b => b.num === boothNum);
+    }
+
+    // Booth click logic (FIXED)
+    function onBoothClick(eventId, boothNum){
+      const booth = getBooth(eventId, boothNum);
+      if(!booth) return;
+
+      // Admin mode: toggle availability ONLY for non-confirmed booths
+      if(adminMode){
+        if(booth.status === "confirmed"){
+          openModal(eventId, boothNum, true);
+          return;
+        }
+        booth.status = (booth.status === "unavailable") ? "available" : "unavailable";
+        saveState();
+        renderAll();
+        return;
+      }
+
+      // Vendor mode: allow clicking unavailable/confirmed to view vendor name
+      if(booth.status === "unavailable"){
+        openModal(eventId, boothNum, true);
+        return;
+      }
+      if(booth.status === "confirmed"){
+        openModal(eventId, boothNum, true);
+        return;
+      }
+
+      // available -> signup
+      openModal(eventId, boothNum, false);
+    }
+
+    // Admin toggle (password protected ON)
+    toggleAdminBtn.addEventListener("click", () => {
+      if(adminMode){
+        adminMode = false;
+        renderAll();
+        return;
+      }
+
+      const entered = prompt("Enter admin password:");
+      if(entered === null) return;
+
+      if(entered === ADMIN_PASSWORD){
+        adminMode = true;
+        renderAll();
+      }else{
+        alert("Incorrect password.");
+      }
+    });
+
+    // Modal / Form
+    const overlayEl = document.getElementById("overlay");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const cancelBtn = document.getElementById("cancelBtn");
+    const signupForm = document.getElementById("signupForm");
+    const modalTitleEl = document.getElementById("modalTitle");
+    const modalSubtitleEl = document.getElementById("modalSubtitle");
+    const formStatusEl = document.getElementById("formStatus");
+    const submitBtn = document.getElementById("submitBtn");
+    const vendorDisplayEl = document.getElementById("vendorDisplay");
+
+    let modalEventId = null;
+    let modalBoothNum = null;
+    let modalReadOnly = false;
+
+    function openModal(eventId, boothNum, readOnly){
+      modalEventId = eventId;
+      modalBoothNum = boothNum;
+      modalReadOnly = !!readOnly;
+
+      const ev = EVENTS.find(e => e.id === eventId);
+      const booth = getBooth(eventId, boothNum);
+
+      modalTitleEl.textContent = readOnly ? `Booth ${boothNum}` : `Claim Booth ${boothNum}`;
+      modalSubtitleEl.textContent = `${ev.name} • ${ev.date}`;
+
+      signupForm.reset();
+      formStatusEl.textContent = "";
+
+      // Read-only: show ONLY vendor name and hide the form
+      if (readOnly) {
+        const vendorName = booth?.vendor?.vendorName ? booth.vendor.vendorName : "(not listed)";
+        vendorDisplayEl.textContent = `Vendor: ${vendorName}`;
+        vendorDisplayEl.style.display = "block";
+        signupForm.style.display = "none";
+        submitBtn.style.display = "none";
+      } else {
+        vendorDisplayEl.style.display = "none";
+        signupForm.style.display = "block";
+        submitBtn.style.display = "inline-flex";
+      }
+
+      overlayEl.classList.add("open");
+      setTimeout(() => {
+        if(!readOnly) document.getElementById("vendorName").focus();
+        else closeModalBtn.focus();
+      }, 0);
+    }
+
+    function closeModal(){
+      overlayEl.classList.remove("open");
+      modalEventId = null;
+      modalBoothNum = null;
+      modalReadOnly = false;
+    }
+
+    closeModalBtn.addEventListener("click", closeModal);
+    cancelBtn.addEventListener("click", closeModal);
+    overlayEl.addEventListener("click", (e) => { if(e.target === overlayEl) closeModal(); });
+
+    // Ctrl+Shift+R reset shortcut (PASSWORD REQUIRED)
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && overlayEl.classList.contains("open")) closeModal();
+
+      if (e.ctrlKey && e.shiftKey && e.key.toLowerCase() === "r") {
+        e.preventDefault();
+
+        const entered = prompt("Admin password required to reset:");
+        if (entered !== ADMIN_PASSWORD) {
+          alert("Incorrect password.");
+          return;
+        }
+
+        const ok = confirm("Reset all booth data on this device?\n\nThis cannot be undone.");
+        if(!ok) return;
+
+        localStorage.removeItem(STORAGE_KEY);
+        appState = createInitialState(EVENTS);
+        saveState();
+        renderAll();
+
+        alert("Booth data has been reset.");
+      }
+    });
+
+    // Submit (UPLOADS TO SERVER)
+    signupForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if(modalReadOnly) return;
+
+      const booth = getBooth(modalEventId, modalBoothNum);
+      if(!booth || booth.status !== "available"){
+        formStatusEl.textContent = "This booth is no longer available. Please pick another one.";
+        return;
+      }
+
+      const fileEl = document.getElementById("signedCopy");
+      const file = fileEl.files && fileEl.files[0];
+      if(!file){
+        formStatusEl.textContent = "Please upload your signed copy to continue.";
+        return;
+      }
+
+      const data = {
+        vendorName: document.getElementById("vendorName").value.trim(),
+        contactName: document.getElementById("contactName").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        phone: document.getElementById("phone").value.trim(),
+        notes: document.getElementById("notes").value.trim()
+      };
+
+      if(!data.vendorName || !data.contactName || !data.email){
+        formStatusEl.textContent = "Please fill out required fields.";
+        return;
+      }
+
+      try {
+        formStatusEl.textContent = "Uploading…";
+
+        const fd = new FormData();
+        fd.append("file", file);
+        fd.append("eventId", modalEventId);
+        fd.append("boothNum", String(modalBoothNum));
+        fd.append("vendorName", data.vendorName);
+
+        const res = await fetch("/api/upload", { method: "POST", body: fd });
+        if (!res.ok) throw new Error("Upload failed");
+        const result = await res.json(); // { url, filename }
+
+        booth.status = "confirmed";
+        booth.vendor = data;
+        booth.uploadedFileName = result.filename;
+        booth.uploadedFileUrl = result.url;
+        booth.confirmedAt = new Date().toISOString();
+
+        saveState();
+        renderAll();
+
+        formStatusEl.textContent = "✅ Booth confirmed! File saved.";
+        setTimeout(closeModal, 650);
+      } catch (err) {
+        console.error(err);
+        formStatusEl.textContent = "Upload failed. Please try again.";
+      }
+    });
+
+    function escapeHtml(str){
+      return String(str).replace(/[&<>"']/g, (m) => ({
+        "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#039;"
+      }[m]));
+    }
+
+    saveState();
+    renderAll();
+  </script>
+</body>
+</html>
